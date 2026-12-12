@@ -40,6 +40,7 @@
   --l0:#4CC27C; --l1:#5AA8EE; --l2:#CF86E0; --l3:#FF7A68;
   color-scheme:dark}
 
+.abas{display:flex;gap:8px;justify-content:center;max-width:980px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0}.abas a{flex:1;max-width:220px;text-align:center;padding:10px 14px;border-radius:99px;font-family:var(--display);font-weight:600;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--line)}.abas a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
 .wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
@@ -190,6 +191,7 @@ footer{margin-top:36px;font-size:.85rem;color:var(--muted)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<nav class="abas" aria-label="Jogos"><a href="/" aria-current="page">Jogo de Lógica</a><a href="/xadrez/">Xadrez</a></nav>
 
 <div class="wrap">
   <!-- Tela: entrada -->

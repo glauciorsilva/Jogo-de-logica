@@ -71,14 +71,43 @@
   .promo button{width:72px;height:72px;padding:4px;background:var(--dark);border-color:var(--accent)}
   .result{font-size:15px;color:var(--muted);margin:0 0 16px;line-height:1.5}
   .hide{display:none!important}
+  .abas{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:10px 12px;background:rgba(10,18,34,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .abas a{flex:1;max-width:200px;text-align:center;padding:10px 12px;border-radius:99px;color:var(--text);text-decoration:none;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--panel)}
+  .abas a[aria-current]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071020;border-color:transparent}
+  body{flex-direction:column;align-items:stretch}
+  .aviso{width:calc(var(--sq)*8 + 6px);background:rgba(164,99,255,.16);border:1px solid var(--accent2);border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.4}
+  .aviso button{margin-top:6px;padding:6px 10px;font-size:13px}
+  .sq.novo::after{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 0 3px var(--accent2);background:rgba(164,99,255,.35);animation:pulsa 1.4s ease-in-out infinite}
+  @keyframes pulsa{50%{background:rgba(164,99,255,.1)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .moves .tag{font-size:10px;font-family:system-ui,sans-serif;color:var(--accent2);border:1px solid var(--accent2);border-radius:4px;padding:0 3px;margin-left:4px;vertical-align:1px}
+  .lobby{display:flex;flex-direction:column;gap:6px}
+  .game{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;font-weight:500}
+  .game.on{border-color:var(--accent)}
+  .game .who{flex:1;min-width:0}
+  .game .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .game .who small{color:var(--muted);font-size:12px}
+  .dotOn,.dotOff{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+  .dotOn{background:#3be38a;box-shadow:0 0 8px #3be38a} .dotOff{background:#56637d}
+  .badge{background:var(--accent2);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
+  .badge.vez{background:var(--accent);color:#071020}
+  input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c1528;color:var(--text)}
+  .row{display:flex;gap:8px} .row input{flex:1}
+  .note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:14px;z-index:60;display:none;max-width:90vw}
+  .toast.show{display:block}
   @media (max-width:700px){ .right{max-width:none;width:calc(var(--sq)*8 + 6px)} }
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<nav class="abas" aria-label="Jogos"><a href="/">Jogo de Lógica</a><a href="/xadrez/" aria-current="page">Xadrez</a></nav>
 <div class="app">
   <div class="left">
     <h1><span>Xadrez</span></h1>
     <div class="status" id="status">Vez das brancas</div>
+    <div class="aviso hide" id="aviso"></div>
     <div class="captured" id="capTop"></div>
     <div class="board" id="board"></div>
     <div class="captured" id="capBot"></div>
@@ -87,12 +116,17 @@
       <button id="btnUndo">↶ Desfazer</button>
       <button id="btnFlip">⇅ Girar</button>
       <button id="btnHint">💡 Dica</button>
+      <button id="btnResign" class="hide">Desistir</button>
     </div>
   </div>
   <div class="right">
     <div class="card">
       <h2>Partida</h2>
       <div class="info" id="info"></div>
+    </div>
+    <div class="card" id="cardOnline">
+      <h2>Partidas online</h2>
+      <div id="onlineBox"></div>
     </div>
     <div class="card">
       <h2>Lances</h2>
@@ -105,7 +139,8 @@
   <div class="modal">
     <h3>Novo jogo</h3>
     <div class="field"><label>Modo</label>
-      <div class="seg" data-k="mode"><button data-v="ai">Contra o computador</button><button data-v="pvp">2 jogadores</button></div></div>
+      <div class="seg" data-k="mode"><button data-v="ai">Contra o computador</button><button data-v="pvp">2 no aparelho</button><button data-v="online">Online</button></div></div>
+    <div class="field hide" id="fOpp"><label>Adversário</label><select id="selOpp"></select><p class="note" id="oppNote"></p></div>
     <div class="field" id="fColor"><label>Você joga com</label>
       <div class="seg" data-k="color"><button data-v="w">Brancas</button><button data-v="b">Pretas</button><button data-v="r">Sortear</button></div></div>
     <div class="field" id="fLevel"><label>Nível</label>
@@ -113,6 +148,8 @@
     <div class="controls"><button id="btnCancel">Cancelar</button><button class="primary" id="btnStart">Começar</button></div>
   </div>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <div class="overlay" id="ovPromo">
   <div class="modal">
@@ -348,6 +385,7 @@ function gameResult(){
 }
 
 function doMove(m){
+  if(G.mode==='online'){onlineMove(m);return;}
   const s=cur(),legal=legalMoves(s);
   G.sans.push(toSAN(s,m,legal));
   G.moves.push({from:m.from,to:m.to});
@@ -373,6 +411,7 @@ function onSquare(i){
   if(thinking||G.over)return;
   const s=cur();
   if(G.mode==='ai'&&s.turn!==G.human)return;
+  if(G.mode==='online'&&(s.turn!==G.myColor||G.pending))return;
   const p=s.board[i];
   if(selected>=0){
     const ms=legalMoves(s).filter(m=>m.from===selected&&m.to===i);
@@ -408,6 +447,7 @@ function render(){
     d.className='sq '+((R(i)+C(i))%2?'d':'l');
     if(last&&(i===last.from||i===last.to))d.classList.add('last');
     if(hintMove&&(i===hintMove.from||i===hintMove.to))d.classList.add('last');
+    if(G.novas&&G.novas.some(k=>G.moves[k]&&(G.moves[k].from===i||G.moves[k].to===i)))d.classList.add('novo');
     if(i===selected)d.classList.add('sel');
     if(i===chk)d.classList.add('check');
     if(b[i]) d.innerHTML=`<img class="pc ${colorOf(b[i])}" src="${IMG[colorOf(b[i])+typeOf(b[i])]}" alt="">`;
@@ -425,7 +465,9 @@ function render(){
   else if(thinking) st.textContent='Computador pensando…';
   else{
     const who=s.turn==='w'?'brancas':'pretas';
-    let t = G.mode==='ai' ? (s.turn===G.human?'Sua vez ('+who+')':'Vez do computador') : 'Vez das '+who;
+    let t = G.mode==='ai' ? (s.turn===G.human?'Sua vez ('+who+')':'Vez do computador')
+      : G.mode==='online' ? (s.turn===G.myColor?'Sua vez ('+who+')':'Vez de '+G.names[s.turn]+' — a jogada fica salva até ele mexer')
+      : 'Vez das '+who;
     if(chk>=0)t+=' — XEQUE!';
     st.textContent=t;
   }
@@ -440,7 +482,9 @@ function render(){
   $('capTop').innerHTML=bottomCol==='w'?html(capByB,sb,sw):html(capByW,sw,sb);
   // info
   const lvl={1:'Fácil',2:'Médio',3:'Difícil'}[G.level];
-  $('info').innerHTML = G.mode==='ai'
+  $('info').innerHTML = G.mode==='online'
+    ? `Modo: <b>online</b><br>Brancas: <b>${esc(G.names.w)}</b> ${dot(G.ids.w)}<br>Pretas: <b>${esc(G.names.b)}</b> ${dot(G.ids.b)}<br>Lance nº <b>${s.full}</b>`
+    : G.mode==='ai'
     ? `Modo: <b>contra o computador</b><br>Você: <b>${G.human==='w'?'Brancas':'Pretas'}</b> · Nível: <b>${lvl}</b><br>Lance nº <b>${s.full}</b>`
     : `Modo: <b>2 jogadores</b> (mesmo aparelho)<br>Lance nº <b>${s.full}</b>`;
   // lances
@@ -448,10 +492,13 @@ function render(){
   if(!G.sans.length) mv.innerHTML='<div class="empty" style="grid-column:1/-1">Nenhum lance ainda.</div>';
   else{
     let h='';for(let k=0;k<G.sans.length;k+=2){
-      h+=`<span class="n">${k/2+1}.</span><span class="m ${k===G.sans.length-1?'cur':''}">${G.sans[k]}</span><span class="m ${k+1===G.sans.length-1?'cur':''}">${G.sans[k+1]||''}</span>`;}
+      h+=`<span class="n">${k/2+1}.</span><span class="m ${k===G.sans.length-1?'cur':''}">${G.sans[k]}${offTag(k)}</span><span class="m ${k+1===G.sans.length-1?'cur':''}">${G.sans[k+1]||''}${G.sans[k+1]?offTag(k+1):''}</span>`;}
     mv.innerHTML=h;mv.scrollTop=mv.scrollHeight;
   }
   $('btnUndo').disabled=G.states.length<2||thinking;
+  $('btnUndo').classList.toggle('hide',G.mode==='online');$('btnHint').classList.toggle('hide',G.mode==='online');
+  $('btnResign').classList.toggle('hide',!(G.mode==='online'&&!G.over));
+  renderAviso();renderLobby();
 }
 
 function undo(){
@@ -471,27 +518,191 @@ function hint(){
     if(hintMove){$('status').textContent='Dica: '+NAME[typeOf(hintMove.piece)]+' '+sqName(hintMove.from)+' → '+sqName(hintMove.to);}},40);
 }
 
-function save(){try{localStorage.setItem('xadrez_jogo',JSON.stringify({G,cfg,flipped}));}catch(e){}}
+function save(){if(G.mode==='online'){try{localStorage.setItem('xadrez_online_aberto',G.id)}catch(e){}return;}
+  try{localStorage.removeItem('xadrez_online_aberto');localStorage.setItem('xadrez_jogo',JSON.stringify({G,cfg,flipped}));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('xadrez_jogo'));if(d&&d.G&&d.G.states){G=d.G;cfg=d.cfg||cfg;flipped=!!d.flipped;return true;}}catch(e){}return false;}
+
+
+/* ================== MODO ONLINE (Firebase) ================== */
+const FIREBASE_CONFIG={apiKey:"AIzaSyD3v6KY2fAfK2ZX0cEv4HNovcIyOM_vvks",authDomain:"jogologico-fc23d.firebaseapp.com",projectId:"jogologico-fc23d",
+  storageBucket:"jogologico-fc23d.firebasestorage.app",messagingSenderId:"637454012053",appId:"1:637454012053:web:35542974fafe89d962d59c"};
+const ONLINE_MS=70000;
+let fdb=null, eu=null, jogadores={}, partidas={}, partidasB={}, partidasP={}, unsubGame=null, beat=null, onlineErr='';
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const isOnline=id=>id===(eu&&eu.id)||(jogadores[id]&&Date.now()-jogadores[id].lastSeen<ONLINE_MS);
+const dot=id=>`<span class="${isOnline(id)?'dotOn':'dotOff'}" title="${isOnline(id)?'online':'offline'}"></span>`;
+const idx=n=>(8-(+n[1]))*8+(n.charCodeAt(0)-97);
+function offTag(k){return G.mode==='online'&&G.offs&&G.offs[k]?'<small class="tag" title="Jogada feita com o adversário offline">offline</small>':'';}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3500);}
+function permErr(e){if(e&&e.code==='permission-denied')onlineErr='O banco ainda não aceita partidas de xadrez: falta publicar as regras novas do Firebase (arquivo firestore.rules).';renderLobby();}
+
+function startOnline(){
+  try{if(window.firebase&&firebase.firestore){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();}}catch(e){fdb=null}
+  if(!fdb){renderLobby();return;}
+  try{eu=JSON.parse(localStorage.getItem('xadrez_eu'))}catch(e){}
+  fdb.collection('xadrez_jogadores').limit(500).onSnapshot(sn=>{jogadores={};sn.docs.forEach(d=>{const v=d.data()||{};jogadores[d.id]={name:String(v.name||d.id).slice(0,24),lastSeen:+v.lastSeen||0}});renderLobby();if(G&&G.mode==='online')render();if(!$('fOpp').classList.contains('hide'))fillOpp();},permErr);
+  if(eu)entrar(eu.name,true);
+  setInterval(()=>{renderLobby();if(G&&G.mode==='online')render();},30000);
+}
+function batida(){if(eu&&fdb&&document.visibilityState==='visible')fdb.collection('xadrez_jogadores').doc(eu.id).set({name:eu.name,lastSeen:Date.now()}).catch(permErr);}
+document.addEventListener('visibilitychange',batida);
+function entrar(name,silencioso){
+  name=String(name||'').replace(/\s+/g,' ').trim().slice(0,24);
+  if(name.length<2){if(!silencioso)toast('Escreva seu nome (pelo menos 2 letras).');return;}
+  eu={id:slug(name),name};try{localStorage.setItem('xadrez_eu',JSON.stringify(eu))}catch(e){}
+  batida();clearInterval(beat);beat=setInterval(batida,25000);
+  partidasB={};partidasP={};
+  for(const [f,box] of [['brancas','B'],['pretas','P']]){
+    fdb.collection('xadrez_partidas').where(f,'==',eu.id).onSnapshot(sn=>{
+      const m={};sn.docs.forEach(d=>m[d.id]=d.data());if(box==='B')partidasB=m;else partidasP=m;
+      partidas={...partidasB,...partidasP};renderLobby();
+    },permErr);
+  }
+  renderLobby();
+}
+function sair(){eu=null;try{localStorage.removeItem('xadrez_eu')}catch(e){};clearInterval(beat);partidas={};if(G.mode==='online'){stopGame();newGame({mode:'ai',color:'w',level:'2'});}renderLobby();}
+
+function renderLobby(){
+  const box=$('onlineBox');if(!box)return;
+  if(!fdb){box.innerHTML='<p class="empty">O modo online funciona no site publicado (joglog.vercel.app/xadrez).</p>';return;}
+  if(onlineErr){box.innerHTML=`<p class="empty">${esc(onlineErr)}</p>`;return;}
+  if(!eu){
+    let sug='';try{const c=JSON.parse(localStorage.getItem('labirinto-contas-atual-v2'));if(c&&c.name)sug=c.name}catch(e){}
+    box.innerHTML=`<p class="info" style="margin:0 0 8px">Entre com seu nome para jogar com outra pessoa, cada um no seu aparelho.</p>
+      <form class="row" id="fEntrar"><input id="inNome" maxlength="24" placeholder="Seu nome" value="${esc(sug)}"><button class="primary">Entrar</button></form>`;
+    $('fEntrar').onsubmit=e=>{e.preventDefault();entrar($('inNome').value)};return;
+  }
+  const lista=Object.entries(partidas).sort((a,b)=>(b[1].atualizado||0)-(a[1].atualizado||0));
+  let novas=0;
+  const itens=lista.map(([id,d])=>{
+    const cor=d.brancas===eu.id?'w':'b',opp=cor==='w'?'b':'w',oppId=cor==='w'?d.pretas:d.brancas;
+    const n=(d.lances||[]).length,visto=(d.visto&&d.visto[cor])||0,nova=n>visto;if(nova)novas++;
+    const st=d.status==='fim'?'Encerrada':d.turno===cor?'<span class="badge vez">Sua vez</span>':'Vez de '+esc(d.nomes[opp]);
+    return `<button class="game ${G&&G.id===id?'on':''}" data-id="${esc(id)}">${dot(oppId)}<span class="who"><b>${esc(d.nomes[opp])}</b><small>Você de ${cor==='w'?'brancas':'pretas'} · ${n} lance${n===1?'':'s'}</small></span>${nova?'<span class="badge">Nova jogada</span>':''}${d.status==='fim'?'<small class="note" style="margin:0">Encerrada</small>':st.startsWith('<')?st:''}</button>`;
+  }).join('');
+  document.title=(novas?`(${novas}) `:'')+'Xadrez';
+  box.innerHTML=`<p class="info" style="margin:0 0 8px">${dot(eu.id)} <b>${esc(eu.name)}</b> <button id="bSair" style="padding:4px 8px;font-size:12px;margin-left:6px">Trocar</button></p>
+    <div class="lobby">${itens||'<p class="empty">Nenhuma partida ainda.</p>'}</div>
+    <button class="primary" id="bDesafiar" style="width:100%;margin-top:10px">Desafiar jogador</button>`;
+  $('bSair').onclick=sair;
+  $('bDesafiar').onclick=()=>{draft={...cfg,mode:'online',color:'w'};syncModal();$('ovNew').classList.add('show');};
+  box.querySelectorAll('.game').forEach(b=>b.onclick=()=>openOnline(b.dataset.id));
+}
+function fillOpp(){
+  const sel=$('selOpp'),note=$('oppNote');
+  if(!fdb){sel.innerHTML='';note.textContent='O modo online funciona no site publicado.';return;}
+  if(!eu){sel.innerHTML='';note.textContent='Primeiro entre com seu nome no quadro "Partidas online".';return;}
+  const outros=Object.entries(jogadores).filter(([id])=>id!==eu.id).sort((a,b)=>b[1].lastSeen-a[1].lastSeen);
+  const keep=sel.value;
+  sel.innerHTML=outros.map(([id,j])=>`<option value="${esc(id)}">${isOnline(id)?'● ':'○ '}${esc(j.name)}${isOnline(id)?' (online)':''}</option>`).join('');
+  if(keep)sel.value=keep;
+  note.textContent=outros.length?'● online agora · ○ offline (a partida fica esperando ele entrar)':'Ninguém mais entrou ainda. Peça para o adversário abrir o Xadrez e entrar com o nome dele.';
+}
+async function createOnline(){
+  if(!fdb||!eu){toast('Entre com seu nome no quadro "Partidas online" primeiro.');return;}
+  const opp=$('selOpp').value;if(!opp){toast('Escolha um adversário.');return;}
+  const minha=draft.color==='r'?(Math.random()<.5?'w':'b'):draft.color;
+  const oppName=jogadores[opp].name,agora=Date.now();
+  const d={brancas:minha==='w'?eu.id:opp,pretas:minha==='w'?opp:eu.id,nomes:{w:minha==='w'?eu.name:oppName,b:minha==='w'?oppName:eu.name},
+    lances:[],turno:'w',status:'jogando',resultado:'',visto:{w:0,b:0},criado:agora,atualizado:agora};
+  try{const ref=await fdb.collection('xadrez_partidas').add(d);$('ovNew').classList.remove('show');openOnline(ref.id);toast('Partida criada! '+oppName+' vai ver o desafio na lista dele.');}
+  catch(e){permErr(e);toast('Não foi possível criar a partida.');}
+}
+function stopGame(){if(unsubGame){unsubGame();unsubGame=null;}}
+function openOnline(id){
+  if(!fdb||!eu)return;stopGame();thinking=false;
+  unsubGame=fdb.collection('xadrez_partidas').doc(id).onSnapshot(sn=>{if(sn.exists)applyDoc(id,sn.data());else{try{localStorage.removeItem('xadrez_online_aberto')}catch(e){}}},e=>{permErr(e);});
+}
+function applyDoc(id,d){
+  const cor=d.brancas===eu.id?'w':d.pretas===eu.id?'b':null;if(!cor)return;
+  const states=[initialState()],sans=[],moves=[],offs=[];
+  for(const l of d.lances||[]){
+    const s=states[states.length-1],u=String(l.u||''),f=idx(u.slice(0,2)),t=idx(u.slice(2,4)),p=u[4]||undefined;
+    const lg=legalMoves(s),m=lg.find(x=>x.from===f&&x.to===t&&x.promo===p);if(!m)break;
+    sans.push(toSAN(s,m,lg));moves.push({from:f,to:t});offs.push(!!l.off);states.push(makeMove(s,m));
+  }
+  const primeira=!(G&&G.mode==='online'&&G.id===id);
+  const visto=(d.visto&&d.visto[cor])||0;
+  let novas=primeira?[]:(G.novas||[]);
+  if(primeira)for(let k=visto;k<moves.length;k++){if((k%2===0?'w':'b')!==cor)novas.push(k);}
+  G={states,sans,moves,offs,mode:'online',id,myColor:cor,ids:{w:d.brancas,b:d.pretas},names:d.nomes||{w:'Brancas',b:'Pretas'},novas,over:null,pending:false};
+  if(primeira){flipped=cor==='b';selected=-1;hintMove=null;}
+  if(d.status==='fim')G.over={title:'Partida encerrada.',text:d.resultado||''};
+  else G.over=gameResult();
+  save();render();
+  if(visto<moves.length)fdb.collection('xadrez_partidas').doc(id).update({['visto.'+cor]:moves.length}).catch(()=>{});
+  if(!primeira&&G.over&&!fimMostrado[id]){fimMostrado[id]=1;$('endTitle').textContent=G.over.title;$('endText').textContent=G.over.text;$('ovEnd').classList.add('show');}
+  if(primeira&&G.over)fimMostrado[id]=1;
+}
+const fimMostrado={};
+function renderAviso(){
+  const a=$('aviso');
+  if(G.mode!=='online'||!G.novas||!G.novas.length){a.classList.add('hide');return;}
+  const opp=G.names[G.myColor==='w'?'b':'w'];
+  const ls=G.novas.map(k=>`<b>${esc(G.sans[k])}</b>`).join(', ');
+  a.innerHTML=`Enquanto você estava fora, <b>${esc(opp)}</b> jogou ${ls}. A jogada está marcada no tabuleiro.<br><button id="bOk">Entendi</button>`;
+  a.classList.remove('hide');$('bOk').onclick=()=>{G.novas=[];render();};
+}
+async function onlineMove(m){
+  const s=cur(),lg=legalMoves(s),san=toSAN(s,m,lg),cor=G.myColor,oppId=G.ids[cor==='w'?'b':'w'];
+  const off=!isOnline(oppId),esperado=G.moves.length,id=G.id;
+  const u=sqName(m.from)+sqName(m.to)+(m.promo||'');
+  G.sans.push(san);G.moves.push({from:m.from,to:m.to});G.offs.push(off);G.states.push(makeMove(s,m));
+  selected=-1;G.novas=[];G.over=gameResult();G.pending=true;render();
+  const fim=G.over;
+  try{
+    const ref=fdb.collection('xadrez_partidas').doc(id);
+    await fdb.runTransaction(async tx=>{
+      const sn=await tx.get(ref),d=sn.data();
+      if(!d||d.status!=='jogando'||(d.lances||[]).length!==esperado)throw new Error('desatualizado');
+      const lances=d.lances.concat([{u,s:san,off,t:Date.now()}]);
+      const upd={lances,turno:cor==='w'?'b':'w',atualizado:Date.now(),visto:{...(d.visto||{}),[cor]:lances.length}};
+      if(fim){upd.status='fim';upd.resultado=fim.title+' '+fim.text;}
+      tx.update(ref,upd);
+    });
+    if(off)toast(G.names[cor==='w'?'b':'w']+' está offline: a jogada ficou marcada para quando ele voltar.');
+    if(fim){fimMostrado[id]=1;setTimeout(()=>{$('endTitle').textContent=fim.title;$('endText').textContent=fim.text;$('ovEnd').classList.add('show');},350);}
+  }catch(e){permErr(e);toast('A jogada não foi enviada. O tabuleiro foi atualizado, tente de novo.');openOnline(id);}
+  if(G.id===id){G.pending=false;render();}
+}
+async function resign(){
+  if(G.mode!=='online'||G.over)return;
+  $('endTitle').textContent='Desistir da partida?';$('endText').textContent='A vitória vai para '+G.names[G.myColor==='w'?'b':'w']+'.';
+  $('btnAgain').textContent='Sim, desistir';$('btnClose').textContent='Continuar jogando';$('ovEnd').classList.add('show');
+  $('btnAgain').onclick=async()=>{$('ovEnd').classList.remove('show');resetEndBtns();
+    const vencedor=G.names[G.myColor==='w'?'b':'w'];
+    try{await fdb.collection('xadrez_partidas').doc(G.id).update({status:'fim',resultado:G.names[G.myColor]+' desistiu. '+vencedor+' venceu.',atualizado:Date.now()});}catch(e){permErr(e);}
+  };
+  $('btnClose').onclick=()=>{$('ovEnd').classList.remove('show');resetEndBtns();};
+}
+function resetEndBtns(){$('btnAgain').textContent='Jogar de novo';$('btnClose').textContent='Ver tabuleiro';
+  $('btnClose').onclick=()=>$('ovEnd').classList.remove('show');
+  $('btnAgain').onclick=()=>{$('ovEnd').classList.remove('show');draft={...cfg};syncModal();$('ovNew').classList.add('show');};}
+$('btnResign').onclick=resign;
 
 /* modal novo jogo */
 let draft={...cfg};
 function syncModal(){
   document.querySelectorAll('.seg').forEach(seg=>{const k=seg.dataset.k;seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(draft[k])));});
-  $('fColor').classList.toggle('hide',draft.mode!=='ai');$('fLevel').classList.toggle('hide',draft.mode!=='ai');
+  $('fColor').classList.toggle('hide',draft.mode==='pvp');$('fLevel').classList.toggle('hide',draft.mode!=='ai');
+  $('fOpp').classList.toggle('hide',draft.mode!=='online');if(draft.mode==='online')fillOpp();
 }
 document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;draft[seg.dataset.k]=b.dataset.v;syncModal();}));
 $('btnNew').onclick=()=>{draft={...cfg};syncModal();$('ovNew').classList.add('show');};
 $('btnCancel').onclick=()=>$('ovNew').classList.remove('show');
-$('btnStart').onclick=()=>{$('ovNew').classList.remove('show');newGame(draft);};
+$('btnStart').onclick=()=>{if(draft.mode==='online'){createOnline();return;}$('ovNew').classList.remove('show');stopGame();newGame(draft);};
 $('btnUndo').onclick=undo;
 $('btnFlip').onclick=()=>{flipped=!flipped;save();render();};
 $('btnHint').onclick=hint;
 $('btnClose').onclick=()=>$('ovEnd').classList.remove('show');
 $('btnAgain').onclick=()=>{$('ovEnd').classList.remove('show');draft={...cfg};syncModal();$('ovNew').classList.add('show');};
 
-if(load()){render();maybeAI();}
-else{newGame(cfg);draft={...cfg};syncModal();$('ovNew').classList.add('show');}
+startOnline();
+let aberto=null;try{aberto=localStorage.getItem('xadrez_online_aberto')}catch(e){}
+if(load()&&G.mode!=='online'){render();maybeAI();}
+else{newGame({mode:'ai',color:'w',level:'2'});if(!aberto){draft={...cfg};syncModal();$('ovNew').classList.add('show');}}
+if(aberto&&eu&&fdb)openOnline(aberto);
 </script>
 </body>
 </html>

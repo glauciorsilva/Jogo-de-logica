@@ -59,3 +59,17 @@ Na pasta [`xadrez/`](xadrez/) fica um jogo de xadrez completo, em um arquivo HTM
 - Todas as regras oficiais: roque, en passant, promoção, xeque-mate, afogamento e empates (50 lances, repetição tripla, material insuficiente).
 - Desfazer, dica, girar tabuleiro, lista de lances em notação algébrica e peças capturadas.
 - A partida fica salva no navegador.
+
+### Abas
+
+O site tem duas abas no topo: **Jogo de Lógica** (`/`) e **Xadrez** (`/xadrez/`).
+
+### Xadrez online (cada um no seu aparelho)
+
+1. Cada jogador abre o Xadrez e entra com o nome no quadro **Partidas online** (bolinha verde = online agora).
+2. Um deles toca em **Desafiar jogador**, escolhe o adversário e a cor.
+3. A partida fica salva no Firebase (coleção `xadrez_partidas`): a jogada espera lá até o outro jogador mexer.
+4. Se o adversário estiver offline na hora do lance, a jogada recebe a marca **offline** na lista de lances. Quando ele voltar, a partida aparece com **Nova jogada**, um aviso diz o que foi jogado e as casas do lance ficam piscando no tabuleiro.
+5. Dá para desistir pelo botão **Desistir**. Desfazer e Dica ficam desligados no online.
+
+Para funcionar, as regras do arquivo [`firestore.rules`](firestore.rules) (com as partes `xadrez_jogadores` e `xadrez_partidas`) precisam estar publicadas no console do Firebase, como explicado acima.
