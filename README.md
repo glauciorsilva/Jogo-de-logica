@@ -50,3 +50,12 @@ O que a regra faz:
 ## Onde o jogo está publicado
 
 O jogo está na **Vercel**: [joglog.vercel.app](https://joglog.vercel.app). O projeto `joglog` está ligado a este repositório, então cada commit na branch `main` é publicado sozinho em cerca de um minuto.
+
+## Xadrez
+
+Na pasta [`xadrez/`](xadrez/) fica um jogo de xadrez completo, em um arquivo HTML só (as imagens das peças estão dentro dele). Publicado em [joglog.vercel.app/xadrez](https://joglog.vercel.app/xadrez).
+
+- Contra o computador (Fácil, Médio, Difícil) ou 2 jogadores no mesmo aparelho.
+- Todas as regras oficiais: roque, en passant, promoção, xeque-mate, afogamento e empates (50 lances, repetição tripla, material insuficiente).
+- Desfazer, dica, girar tabuleiro, lista de lances em notação algébrica e peças capturadas.
+- A partida fica salva no navegador.
