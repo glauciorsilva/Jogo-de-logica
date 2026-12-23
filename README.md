@@ -83,4 +83,4 @@ Na pasta [`impostor/`](impostor/) fica o Impostor, um jogo de palavras em grupo:
 - **Online:** uma pessoa cria a sala e passa o código de 4 letras; cada um joga no próprio celular, sem conta. Pistas na vez de cada um, votação, palpite do impostor e placar.
 - **Num celular só:** o aparelho passa de mão em mão para cada um ver a palavra, e as pistas são faladas.
 - As salas ficam no Firestore (coleção `impostor_salas`). Para o modo online funcionar, publique o [`firestore.rules`](firestore.rules) atualizado no console do Firebase, como explicado acima.
-- Os personagens ainda são provisórios (lista `CH` no código).
+- Os 4 personagens são as imagens `p1.webp` a `p4.webp` da pasta (lista `CH` no código).
