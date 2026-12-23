@@ -111,16 +111,12 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const obf=w=>{try{return btoa(unescape(encodeURIComponent(w))).split('').reverse().join('')}catch(e){return ''}};
 const deobf=w=>{try{return decodeURIComponent(escape(atob(String(w).split('').reverse().join(''))))}catch(e){return '?'}};
 
-/* Personagens provisórios. Para trocar por imagens, preencha img com o caminho do arquivo (ex.: 'p1.webp'). */
+/* Personagens: imagens p1 a p4 nesta pasta. Para trocar, mude img. */
 const CH=[
- {nome:'Tico',cor:'#ffb703',acc:'hat',img:null},
- {nome:'Bia',cor:'#ff8fab',acc:'bow',img:null},
- {nome:'Juca',cor:'#4cc9f0',acc:'glasses',img:null},
- {nome:'Lela',cor:'#80ed99',acc:'sprout',img:null},
- {nome:'Dudu',cor:'#4361ee',acc:'cap',img:null},
- {nome:'Nina',cor:'#c77dff',acc:'band',img:null},
- {nome:'Rafa',cor:'#f4a261',acc:'spikes',img:null},
- {nome:'Zeca',cor:'#2ec4b6',acc:'star',img:null}
+ {nome:'Marinho',cor:'#1f2a5c',acc:'hat',img:'p1.webp'},
+ {nome:'Roxo',cor:'#7b2cbf',acc:'bow',img:'p2.webp'},
+ {nome:'Verde',cor:'#7ac143',acc:'sprout',img:'p3.webp'},
+ {nome:'Rosa',cor:'#e0479e',acc:'star',img:'p4.webp'}
 ];
 const ACC={
  hat:'<rect x="33" y="-4" width="34" height="19" rx="3" fill="#2a130e"/><rect x="24" y="12" width="52" height="7" rx="3.5" fill="#2a130e"/><rect x="33" y="7" width="34" height="5" fill="#e8452f"/>',
