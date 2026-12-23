@@ -74,6 +74,7 @@
   .abas{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:10px 12px;background:rgba(10,18,34,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   .abas a{flex:1;max-width:200px;text-align:center;padding:10px 12px;border-radius:99px;color:var(--text);text-decoration:none;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--panel)}
   .abas a[aria-current]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071020;border-color:transparent}
+.abas{overflow-x:auto;justify-content:flex-start}@media(min-width:700px){.abas{justify-content:center}}.abas a{flex:1 0 auto;white-space:nowrap;padding-inline:12px}
   body{flex-direction:column;align-items:stretch}
   .aviso{width:calc(var(--sq)*8 + 6px);background:rgba(164,99,255,.16);border:1px solid var(--accent2);border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.4}
   .aviso button{margin-top:6px;padding:6px 10px;font-size:13px}
@@ -102,7 +103,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<nav class="abas" aria-label="Jogos"><a href="/">Jogo de Lógica</a><a href="/xadrez/" aria-current="page">Xadrez</a></nav>
+<nav class="abas" aria-label="Jogos"><a href="/">Início</a><a href="/logica/">Jogo de Lógica</a><a href="/xadrez/" aria-current="page">Xadrez</a><a href="/impostor/">Impostor</a></nav>
 <div class="app">
   <div class="left">
     <h1><span>Xadrez</span></h1>

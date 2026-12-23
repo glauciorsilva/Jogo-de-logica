@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impostor</title>
+<meta name="description" content="Jogo de festa Impostor em português: todos recebem a mesma palavra secreta, menos um jogador, o impostor. Cada um dá uma pista, todos votam em quem acham que está blefando e o impostor ainda pode tentar adivinhar a palavra. Dá para jogar online em salas com código, cada um no seu celular, ou passando um celular só. Tem menu com abas, personagens desenhados e placar. Parecido com jogos de dedução social e de palavras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8452f,#2b0e0a);--bg2:light-dark(#c9341f,#1c0907);--ink:light-dark(#fff,#fde9e4);--card:light-dark(#fff,#3b1611);--cink:light-dark(#2a130e,#fbe7e1);--mut:light-dark(#7a5a52,#d2aaa1);--line:light-dark(#f1d6cf,#5a2a22);--acc:#ffd23f;--accink:#2a130e;--soft:light-dark(#fff3ef,#4a1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.logo{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,8vw,52px)}h2{font-size:26px}h3{font-size:20px}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;font-weight:800;background:var(--soft);color:var(--cink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--acc);color:var(--accink)}
+.dark{background:var(--accink);color:#fff}
+.big{font-size:20px;padding:14px 26px;border-radius:18px}
+input,select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--cink)}
+label{font-weight:800;display:block;margin:12px 0 6px}
+header{background:var(--bg2);position:sticky;top:0;z-index:5}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto;padding:10px 16px}
+.logo{font-size:22px;color:var(--ink);text-decoration:none;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1000px;margin:0 auto;padding:0 16px 10px}
+nav button{flex:none;background:transparent;color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);min-height:40px;padding:6px 14px}
+nav button[aria-current=page]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);color:var(--cink);border-radius:22px;padding:18px;margin:0 0 14px}
+.muted{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.hero{display:grid;gap:18px;padding:10px 0 20px}
+.stage{background:var(--bg2);border-radius:28px;padding:22px 12px 0;display:flex;justify-content:center;align-items:flex-end;gap:2px;flex-wrap:wrap;overflow:hidden;min-height:180px}
+.stage .ch{width:clamp(72px,20vw,160px);margin-bottom:-4px}
+.pic{position:relative;display:block}.pic img{width:100%;display:block}.pic .mk{position:absolute;right:-6%;top:-4%;width:46%!important;height:auto!important}
+.f .pic img,.vote .pic img{height:56px;object-fit:contain}.avs .pic img{height:96px;object-fit:contain}.chars .pic img{height:180px;width:100%;max-width:none;object-fit:contain}
+.stage .ch.imp{transform:translateY(-14px) scale(1.12)}
+.hero p{font-size:18px;max-width:34em;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.game{display:flex;gap:14px;align-items:center;text-align:start;padding:16px;border-radius:22px;background:var(--card);color:var(--cink)}
+.game svg{width:64px;flex:none}
+.soon{opacity:.75;border:3px dashed color-mix(in srgb,var(--ink) 45%,transparent);background:transparent;color:var(--ink);justify-content:center;min-height:96px;font-weight:800}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.mode{display:block;text-align:start;padding:20px;border-radius:24px;background:var(--card);color:var(--cink)}
+.mode b{font-family:"Lilita One";font-weight:400;font-size:24px;display:block;margin-bottom:4px}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.avs button{padding:6px;background:var(--soft);border:3px solid transparent}
+.avs button[aria-pressed=true]{border-color:var(--accink);background:var(--acc)}
+.avs svg,.avs img{width:100%;display:block}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl:last-child{border:0}
+.pl .f{width:44px;flex:none}.pl .f img,.pl .f svg{width:100%;display:block}
+.pl .nm{font-weight:800;flex:1}
+.tag{font-size:13px;font-weight:800;background:var(--acc);color:var(--accink);border-radius:99px;padding:2px 10px;flex:none}
+.tag.on{background:var(--accink);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;width:100%;padding-inline-start:54px}
+.chip{background:var(--soft);border-radius:10px;padding:4px 10px;font-weight:700}
+.pl.turn{background:color-mix(in srgb,var(--acc) 30%,transparent);border-radius:14px;padding-inline:8px}
+.plw{flex-wrap:wrap}
+.role{width:100%;min-height:130px;font-size:20px;border-radius:22px;background:var(--accink);color:#fff;display:grid;place-items:center;text-align:center;padding:18px}
+.role.on{background:var(--acc);color:var(--accink)}
+.role.on.imp{background:#1b0d0a;color:#fff}
+.role big{display:block;font-family:"Lilita One";font-weight:400;font-size:clamp(30px,8vw,44px);line-height:1.1}
+.code{font-family:"Lilita One";font-size:30px;letter-spacing:.08em}
+.vote{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.vote button{display:flex;align-items:center;gap:8px;text-align:start;border:3px solid transparent}
+.vote button[aria-pressed=true]{border-color:var(--accink);background:var(--acc);color:var(--accink)}
+.vote .f{width:36px;flex:none}.vote svg,.vote img{width:100%;display:block}
+.banner{font-family:"Lilita One";font-size:26px;line-height:1.15}
+.err{color:#b00020;font-weight:800;min-height:1.5em}
+:root[data-theme=dark] .err{color:#ff9e9e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .err{color:#ff9e9e}}
+.bar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px}
+.chars .card{text-align:center;padding:14px}
+.chars svg,.chars img{width:100%;max-width:120px;display:block;margin:0 auto 6px}
+ol.steps{padding-inline-start:22px;margin:8px 0}ol.steps li{margin:6px 0}
+.sw{display:flex;align-items:center;gap:10px;font-weight:800}
+.sw input{width:24px;min-height:24px;height:24px;flex:none}
+@media (prefers-reduced-motion:no-preference){.role,.stage .ch{transition:transform .2s,background .2s}.stage .ch:hover{transform:translateY(-8px)}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<header>
+<div class="hd"><a class="logo" href="/">‹ Todos os jogos</a></div>
+<nav id="nav" aria-label="Menu">
+<button data-a="go" data-t="inicio">Início</button>
+<button data-a="go" data-t="impostor">Impostor</button>
+<button data-a="go" data-t="personagens">Personagens</button>
+<button data-a="go" data-t="regras">Como jogar</button>
+</nav>
+</header>
+<main id="app"><p>Carregando o jogo…</p></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rid=()=>Math.random().toString(36).slice(2,8);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const obf=w=>{try{return btoa(unescape(encodeURIComponent(w))).split('').reverse().join('')}catch(e){return ''}};
+const deobf=w=>{try{return decodeURIComponent(escape(atob(String(w).split('').reverse().join(''))))}catch(e){return '?'}};
+
+/* Personagens provisórios. Para trocar por imagens, preencha img com o caminho do arquivo (ex.: 'p1.webp'). */
+const CH=[
+ {nome:'Tico',cor:'#ffb703',acc:'hat',img:null},
+ {nome:'Bia',cor:'#ff8fab',acc:'bow',img:null},
+ {nome:'Juca',cor:'#4cc9f0',acc:'glasses',img:null},
+ {nome:'Lela',cor:'#80ed99',acc:'sprout',img:null},
+ {nome:'Dudu',cor:'#4361ee',acc:'cap',img:null},
+ {nome:'Nina',cor:'#c77dff',acc:'band',img:null},
+ {nome:'Rafa',cor:'#f4a261',acc:'spikes',img:null},
+ {nome:'Zeca',cor:'#2ec4b6',acc:'star',img:null}
+];
+const ACC={
+ hat:'<rect x="33" y="-4" width="34" height="19" rx="3" fill="#2a130e"/><rect x="24" y="12" width="52" height="7" rx="3.5" fill="#2a130e"/><rect x="33" y="7" width="34" height="5" fill="#e8452f"/>',
+ bow:'<path d="M66 14 80 5v19zM66 14 52 5v19z" fill="#ff3d7f"/><circle cx="66" cy="14" r="4.5" fill="#b0124f"/>',
+ glasses:'<g fill="none" stroke="#2a130e" stroke-width="3.5"><circle cx="37" cy="47" r="12"/><circle cx="63" cy="47" r="12"/><path d="M49 46h2"/></g>',
+ sprout:'<path d="M50 14V1" stroke="#2f8f3a" stroke-width="4" stroke-linecap="round"/><path d="M50 5C40-3 30 3 30 3s6 10 20 2zM50 5c10-8 20-2 20-2S64 13 50 5z" fill="#2f8f3a"/>',
+ cap:'<path d="M18 32Q50-6 82 32z" fill="#ff7b00"/><rect x="60" y="26" width="34" height="8" rx="4" fill="#c25e00"/>',
+ band:'<rect x="11" y="25" width="78" height="10" rx="5" fill="#ff3b30"/><path d="M86 30l13-7v15z" fill="#ff3b30"/>',
+ spikes:'<path d="M22 24l8-18 8 13 12-18 12 18 8-13 8 18z" fill="#2a130e"/>',
+ star:'<path d="M74 1l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffd23f" stroke="#2a130e" stroke-width="2.5" stroke-linejoin="round"/>'
+};
+const MASK='<path d="M12 42q19-15 38 1q19-16 38-1q2 15-12 17q-15 2-26-9q-11 11-26 9q-14-2-12-17z" fill="#1b0d0a"/><circle cx="37" cy="47" r="4.5" fill="#fff"/><circle cx="63" cy="47" r="4.5" fill="#fff"/>';
+const BADGE='<svg class="mk" viewBox="0 0 100 100" aria-label="impostor"><circle cx="50" cy="50" r="46" fill="#ffd23f" stroke="#2a130e" stroke-width="6"/><path d="M14 44q18-14 36 0q18-14 36 0q2 14-12 16q-14 2-24-8q-10 10-24 8q-14-2-12-16z" fill="#1b0d0a"/><circle cx="36" cy="49" r="5" fill="#fff"/><circle cx="64" cy="49" r="5" fill="#fff"/></svg>';
+function face(i,mask){
+ const c=CH[((i|0)%CH.length+CH.length)%CH.length];
+ if(c.img)return `<span class="pic"><img src="${esc(c.img)}" alt="${esc(c.nome)}">${mask?BADGE:''}</span>`;
+ return `<svg viewBox="-4 -8 108 106" role="img" aria-label="${esc(c.nome)}"><ellipse cx="34" cy="94" rx="11" ry="5" fill="#2a130e" opacity=".85"/><ellipse cx="66" cy="94" rx="11" ry="5" fill="#2a130e" opacity=".85"/><rect x="10" y="12" width="80" height="80" rx="38" fill="${c.cor}" stroke="#2a130e" stroke-width="3"/><ellipse cx="50" cy="75" rx="23" ry="13" fill="#fff" opacity=".35"/><circle cx="25" cy="60" r="6" fill="#ff5d73" opacity=".45"/><circle cx="75" cy="60" r="6" fill="#ff5d73" opacity=".45"/><circle cx="37" cy="47" r="9" fill="#fff"/><circle cx="63" cy="47" r="9" fill="#fff"/><circle cx="39" cy="48" r="4.5" fill="#2a130e"/><circle cx="65" cy="48" r="4.5" fill="#2a130e"/><path d="M42 65q8 7 16 0" stroke="#2a130e" stroke-width="3.5" fill="none" stroke-linecap="round"/>${ACC[c.acc]||''}${mask?MASK:''}</svg>`;
+}
+
+const WORDS={
+ 'Comidas':['Pizza','Feijoada','Brigadeiro','Pastel','Coxinha','Açaí','Pão de queijo','Lasanha','Churrasco','Tapioca','Sorvete','Hambúrguer','Pipoca','Moqueca','Pudim','Cuscuz','Macarrão','Bolo de cenoura'],
+ 'Animais':['Elefante','Girafa','Pinguim','Tubarão','Coruja','Tartaruga','Macaco','Cachorro','Gato','Jacaré','Cavalo','Abelha','Polvo','Leão','Arara','Capivara','Golfinho','Formiga'],
+ 'Lugares':['Praia','Escola','Hospital','Cinema','Aeroporto','Supermercado','Igreja','Estádio','Biblioteca','Shopping','Farmácia','Zoológico','Padaria','Academia','Museu','Rodoviária','Parque de diversões','Feira'],
+ 'Profissões':['Professor','Médico','Bombeiro','Padeiro','Fotógrafo','Advogado','Policial','Dentista','Motorista','Cozinheiro','Pedreiro','Enfermeiro','Cantor','Piloto','Programador','Carteiro','Veterinário','Jornalista'],
+ 'Objetos':['Guarda-chuva','Celular','Relógio','Escova de dentes','Chave','Mochila','Óculos','Travesseiro','Tesoura','Geladeira','Violão','Bicicleta','Lanterna','Espelho','Controle remoto','Ventilador','Panela','Caderno'],
+ 'Esportes':['Futebol','Vôlei','Basquete','Natação','Capoeira','Surfe','Tênis','Judô','Skate','Corrida','Xadrez','Boxe','Ciclismo','Handebol','Ginástica','Futevôlei','Escalada','Pingue-pongue'],
+ 'Brasil':['Carnaval','Cristo Redentor','Samba','Amazônia','Pão de Açúcar','Festa junina','Maracanã','Guaraná','Frevo','Pantanal','Bumba meu boi','Cataratas do Iguaçu','Chinelo','Bossa nova','Copacabana','Forró','Pelourinho','Saci']
+};
+const CATS=['Todas',...Object.keys(WORDS)];
+function pickWord(cat){const c=WORDS[cat]?cat:rnd(Object.keys(WORDS));return{cat:c,w:rnd(WORDS[c])}}
+
+const TABS=['inicio','impostor','personagens','regras'];
+let S={tab:'inicio',sub:'menu',prof:store.get('imp.prof',{n:'',a:0}),local:null,show:false,code:'',err:''};
+let room=null,nr=null,unsub=null,actKey='',trDone='',joinAt=0;
+
+/* ---------- views ---------- */
+function home(){
+ return `<section class="hero"><div class="stage">${CH.map((c,i)=>`<div class="ch${i===0?' imp':''}">${face(i,i===0)}</div>`).join('')}</div>
+ <h1>Quem está mentindo?</h1>
+ <p>Todo mundo recebe a mesma palavra secreta, menos um. Dê uma pista sem entregar a palavra, desconfie de quem parece perdido e vote para achar o impostor.</p>
+ <div class="row"><button class="pri big" data-a="go" data-t="impostor" style="flex:0 1 auto">Jogar Impostor</button></div></section>
+ <h2 style="margin:6px 0 12px">Jogos</h2>
+ <div class="grid"><button class="game" data-a="go" data-t="impostor"><span style="width:64px;flex:none">${face(0,true)}</span><span><b style="font-family:'Lilita One';font-weight:400;font-size:22px">Impostor</b><br><span class="muted">De 3 a 12 jogadores, online ou num celular só</span></span></button>
+ <div class="game soon">Próximo jogo em breve</div></div>`;
+}
+function chars(){
+ return `<h1 style="margin-bottom:8px">Personagens</h1><p>Cada jogador escolhe um personagem antes de entrar na sala.</p>
+ <div class="chars">${CH.map((c,i)=>`<div class="card">${face(i)}<b>${esc(c.nome)}</b></div>`).join('')}</div>`;
+}
+function rules(){
+ return `<h1 style="margin-bottom:12px">Como jogar</h1>
+ <div class="card"><h3>A rodada</h3><ol class="steps">
+ <li>Todos recebem a mesma palavra secreta, menos um jogador sorteado: o impostor.</li>
+ <li>Na sua vez, diga uma pista curta sobre a palavra. Seja vago o bastante para o impostor não adivinhar.</li>
+ <li>O impostor não sabe a palavra e precisa blefar com pistas que pareçam certas.</li>
+ <li>Depois das pistas, todos votam em quem acham que é o impostor.</li>
+ <li>Se o impostor for descoberto, ainda pode tentar adivinhar a palavra para roubar a vitória.</li></ol></div>
+ <div class="card"><h3>Pontos</h3><ol class="steps">
+ <li>Impostor escapou da votação (ou empate): +2 para o impostor.</li>
+ <li>Impostor descoberto, mas acertou a palavra: +1 para o impostor.</li>
+ <li>Impostor descoberto e errou a palavra: +1 para cada um dos outros.</li></ol></div>
+ <div class="card"><h3>Jogar online</h3><p style="margin:0">Uma pessoa cria a sala e passa o código de 4 letras. Os outros abrem este site, escolhem nome e personagem e entram com o código. Não precisa de conta.</p></div>`;
+}
+function impMenu(){
+ return `<h1 style="margin-bottom:6px">Impostor</h1><p style="margin:0 0 16px">Escolha como vocês vão jogar.</p>
+ <div class="modes"><button class="mode" data-a="sub" data-s="entry"><b>Online</b>Cada um no seu celular, numa sala com código. Bom para jogar à distância ou em chamada.</button>
+ <button class="mode" data-a="sub" data-s="lsetup"><b>Num celular só</b>Passem o aparelho de mão em mão para cada um ver a palavra. As pistas são faladas em voz alta.</button></div>`;
+}
+function avPicker(sel){return `<div class="avs">${CH.map((c,i)=>`<button data-a="av" data-i="${i}" aria-pressed="${i===sel}" aria-label="${esc(c.nome)}">${face(i)}</button>`).join('')}</div>`}
+function entry(){
+ return `<button data-a="sub" data-s="menu">‹ Voltar</button>
+ <h1 style="margin:14px 0">Jogar online</h1>
+ <div class="card"><label for="pname">Seu nome</label><input id="pname" maxlength="16" autocomplete="nickname" value="${esc(S.prof.n)}" placeholder="Como os outros vão te ver">
+ <label>Seu personagem</label>${avPicker(S.prof.a)}</div>
+ <div class="card"><h3>Criar uma sala nova</h3><p class="muted" style="margin:4px 0 10px">Você vira o anfitrião e passa o código para os outros.</p><button class="pri big" data-a="create" style="width:100%">Criar sala</button></div>
+ <div class="card"><h3>Entrar numa sala</h3><label for="pcode">Código da sala</label><div class="row"><input id="pcode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Ex.: KTRM" style="flex:2 1 140px;text-transform:uppercase"><button class="dark" data-a="join" style="flex:1 1 100px">Entrar</button></div></div>
+ <p class="err" id="eerr" role="alert">${esc(S.err)}</p>`;
+}
+function roomShell(){
+ return `<div class="card row" style="justify-content:space-between"><span style="flex:0 1 auto">Sala <span class="code">${esc(S.code)}</span></span><span class="row" style="flex:0 1 auto"><button data-a="copy">Copiar código</button><button data-a="leave">Sair</button></span></div><div id="rtop"></div><div id="ract"></div>`;
+}
+
+/* ---------- local game ---------- */
+function newLocal(){return store.get('imp.local',null)||{names:[],sc:{},cat:'Todas',hint:true,st:null}}
+function saveLocal(){store.set('imp.local',{...S.local,st:null})}
+function lsetup(){
+ const L=S.local;
+ return `<button data-a="sub" data-s="menu">‹ Voltar</button><h1 style="margin:14px 0">Num celular só</h1>
+ <div class="card"><label for="lname">Jogadores (${L.names.length})</label><div class="row"><input id="lname" maxlength="16" placeholder="Nome do jogador" style="flex:2 1 160px"><button class="dark" data-a="l-add" style="flex:1 1 100px">Adicionar</button></div>
+ <div style="margin-top:8px">${L.names.map((n,i)=>`<div class="pl"><span class="f">${face(i)}</span><span class="nm">${esc(n)}</span>${L.sc[n]?`<span class="tag">${L.sc[n]} pts</span>`:''}<button data-a="l-del" data-i="${i}" aria-label="Remover ${esc(n)}">✕</button></div>`).join('')||'<p class="muted">Adicione pelo menos 3 jogadores.</p>'}</div></div>
+ <div class="card"><label for="lcat">Categoria</label><select id="lcat">${CATS.map(c=>`<option${c===L.cat?' selected':''}>${c}</option>`).join('')}</select>
+ <label class="sw"><input type="checkbox" id="lhint"${L.hint?' checked':''}> O impostor vê a categoria</label></div>
+ <button class="pri big" data-a="l-start" style="width:100%"${L.names.length<3?' disabled':''}>Começar</button>
+ ${Object.keys(L.sc).length?'<p style="text-align:center"><button data-a="l-zero">Zerar placar</button></p>':''}`;
+}
+function lgame(){
+ const L=S.local,st=L.st;if(!st)return lsetup();
+ const nm=i=>esc(L.names[i]);
+ if(st.ph==='pass'){
+  const i=st.i;
+  if(!st.show)return `<div class="card" style="text-align:center"><div style="width:110px;margin:0 auto">${face(i)}</div><p class="muted">Jogador ${i+1} de ${L.names.length}</p><h2>Passe o celular para ${nm(i)}</h2><p>Só ${nm(i)} pode olhar a próxima tela.</p><button class="pri big" data-a="l-show" style="width:100%">Sou ${nm(i)}, mostrar</button></div>`;
+  const imp=i===st.imp;
+  return `<div class="role on${imp?' imp':''}"><div>${imp?`<big>Você é o impostor</big>${L.hint?`Categoria: ${esc(st.cat)}`:'Ninguém pode saber.'}`:`Palavra secreta<big>${esc(st.w)}</big>Categoria: ${esc(st.cat)}`}</div></div>
+  <p style="text-align:center"><button class="dark big" data-a="l-next" style="width:100%;margin-top:12px">Esconder e passar</button></p>`;
+ }
+ if(st.ph==='talk'){
+  const ord=st.ord;
+  return `<div class="card"><h2>Hora das pistas</h2><p>Na ordem abaixo, cada um fala uma pista em voz alta. Façam 1 ou 2 voltas e depois conversem.</p>${ord.map((i,k)=>`<div class="pl"><span class="tag">${k+1}</span><span class="f">${face(i)}</span><span class="nm">${nm(i)}</span></div>`).join('')}</div>
+  <button class="pri big" data-a="l-tovote" style="width:100%">Ir para a votação</button>`;
+ }
+ if(st.ph==='vote'){
+  return `<div class="card"><h2>Quem vocês acham que é o impostor?</h2><p>Discutam e toquem em quem a maioria escolheu.</p><div class="vote">${L.names.map((n,i)=>`<button data-a="l-vote" data-i="${i}"><span class="f">${face(i)}</span>${esc(n)}</button>`).join('')}</div>
+  <p><button data-a="l-tie" style="width:100%">Deu empate</button></p></div>`;
+ }
+ if(st.ph==='guess'){
+  return `<div class="card" style="text-align:center"><div style="width:110px;margin:0 auto">${face(st.imp,true)}</div><h2>Descobriram! ${nm(st.imp)} era o impostor.</h2><p>Agora ${nm(st.imp)} pode dizer em voz alta qual acha que é a palavra.</p><p class="muted">Quem sabe a palavra confere: acertou?</p><div class="row"><button class="pri big" data-a="l-guess" data-ok="1">Acertou</button><button class="dark big" data-a="l-guess" data-ok="0">Errou</button></div></div>`;
+ }
+ const r=st.res;
+ let msg='';
+ if(r==='escape')msg=st.out==null?`Deu empate e o impostor escapou. +2 para ${nm(st.imp)}.`:`Vocês votaram em ${nm(st.out)}, mas o impostor era ${nm(st.imp)}. +2 para o impostor.`;
+ else if(r==='steal')msg=`Descobriram o impostor, ${nm(st.imp)}, que acertou a palavra. +1 para o impostor.`;
+ else msg=`Descobriram o impostor, ${nm(st.imp)}, que errou a palavra. +1 para cada um dos outros.`;
+ const rows=L.names.map(n=>[n,L.sc[n]||0]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rows.map(x=>x[1]));
+ return `<div class="card"><p class="banner">${msg}</p><p>A palavra era <b>${esc(st.w)}</b> (${esc(st.cat)}).</p></div>
+ <div class="card"><h3>Placar</h3>${rows.map(([n,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b style="flex:0 1 auto">${esc(n)}</b><span style="flex:0 1 auto">${v} pts</span></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
+ <div class="row"><button class="pri big" data-a="l-start">Nova rodada</button><button data-a="l-setup">Mudar jogadores</button></div>`;
+}
+function lStart(){
+ const L=S.local;if(L.names.length<3)return;
+ const {cat,w}=pickWord(L.cat);const n=L.names.length;
+ const ord=shuffle([...Array(n).keys()]);
+ L.st={ph:'pass',i:0,show:false,cat,w,imp:Math.floor(Math.random()*n),ord,out:null,res:null};
+ S.sub='lgame';
+}
+function lEnd(res){
+ const L=S.local,st=L.st;st.res=res;st.ph='end';
+ const impN=L.names[st.imp];
+ if(res==='escape')L.sc[impN]=(L.sc[impN]||0)+2;
+ else if(res==='steal')L.sc[impN]=(L.sc[impN]||0)+1;
+ else L.names.forEach((n,i)=>{if(i!==st.imp)L.sc[n]=(L.sc[n]||0)+1});
+ saveLocal();
+}
+
+/* ---------- online ---------- */
+/* Salas online no Firebase (Firestore, projeto jogologico-fc23d): coleção impostor_salas/{CÓDIGO} e subcoleção jogadores. */
+const FIREBASE_CONFIG={apiKey:"AIzaSyD3v6KY2fAfK2ZX0cEv4HNovcIyOM_vvks",authDomain:"jogologico-fc23d.firebaseapp.com",projectId:"jogologico-fc23d",storageBucket:"jogologico-fc23d.firebasestorage.app",messagingSenderId:"637454012053",appId:"1:637454012053:web:35542974fafe89d962d59c"};
+const MYID=(()=>{let v=store.get('imp.id',null);if(!v||!/^[a-z0-9]{8,24}$/.test(v)){v=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8);store.set('imp.id',v)}return v})();
+const ALIVE=60000;
+function fireRoom(){
+ let fs;
+ try{if(!window.firebase||!firebase.firestore)return null;if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fs=firebase.firestore()}catch(e){return null}
+ return{join:async name=>{
+  const code=name.replace(/^imp-/,'').toUpperCase();
+  const roomRef=fs.collection('impostor_salas').doc(code),plRef=roomRef.collection('jogadores');
+  let roomData=null,players={},mine={},subs=[],errs=[],cur=Object.freeze([]),dead=false;
+  const build=()=>{const now=Date.now();const out=[];
+   const all={...players,[MYID]:{...mine,visto:now}};
+   for(const [id,p] of Object.entries(all)){if(!p||typeof p.n!=='string')continue;if(id!==MYID&&!(p.visto>now-ALIVE))continue;
+    const pr={n:p.n,a:p.a|0};if(p.c)pr.c=p.c;if(p.vt)pr.vt=p.vt;if(p.gs)pr.gs=p.gs;
+    if(roomData&&roomData.host===id&&roomData.g&&typeof roomData.g==='object'){pr.h=1;pr.g=roomData.g}
+    out.push(Object.freeze({peer:id,by:null,isMe:id===MYID,sameTab:id===MYID,kind:'viewer',guest:false,presence:Object.freeze(pr),updatedAt:now}))}
+   cur=Object.freeze(out);subs.forEach(f=>{try{f({peers:cur})}catch(e){}})};
+  const fail=err=>{if(dead)return;dead=true;errs.forEach(f=>{try{f({code:'upstream_error',message:String(err&&err.code||err)})}catch(e){}})};
+  const writeMe=()=>plRef.doc(MYID).set({...mine,visto:Date.now()});
+  // testa a permissão antes de entrar
+  await plRef.doc(MYID).set({n:S.prof.n.slice(0,16)||'Jogador',a:S.prof.a|0,visto:Date.now()});
+  const u1=roomRef.onSnapshot(s=>{roomData=s.exists?s.data():null;build()},fail);
+  const u2=plRef.onSnapshot(s=>{const o={};s.forEach(d=>{o[d.id]=d.data()});players=o;build()},fail);
+  const hb=setInterval(()=>{writeMe().catch(()=>{});build()},15000);
+  return{
+   presence:async patch=>{
+    const p={...patch};
+    if('g' in p){const g=p.g;delete p.g;if(g)await roomRef.set({host:MYID,g:JSON.parse(JSON.stringify(g)),atualizado:Date.now()})}
+    delete p.h;delete p.v;
+    for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=JSON.parse(JSON.stringify(p[k]))}
+    build();await writeMe();
+   },
+   peers:()=>cur,
+   onPeers:(f,onErr)=>{subs.push(f);if(onErr)errs.push(onErr);setTimeout(()=>f({peers:cur}),0);return()=>{subs=subs.filter(x=>x!==f)}},
+   leave:async()=>{clearInterval(hb);u1();u2();subs=[];errs=[];try{await plRef.doc(MYID).set({...mine,visto:0})}catch(e){}},
+   roomExists:async()=>{try{const s=await roomRef.get();return s.exists&&s.data().atualizado>Date.now()-3*3600000}catch(e){return false}}
+  };
+ }};
+}
+async function getRoom(){if(!room)room=fireRoom();return room}
+function okName(){
+ const n=($('#pname')?.value||'').trim().slice(0,16);
+ if(!n){S.err='Digite seu nome primeiro.';$('#eerr').textContent=S.err;$('#pname')?.focus();return null}
+ S.prof.n=n;store.set('imp.prof',S.prof);return n;
+}
+function offlineMsg(){return 'O modo online não abriu agora. Confira a internet e tente de novo. Enquanto isso, dá para jogar no modo "Num celular só".'}
+async function enterRoom(code,asHost){
+ const e=$('#eerr');if(e)e.textContent='Conectando…';
+ const rm=await getRoom();
+ if(!rm){S.err=offlineMsg();if($('#eerr'))$('#eerr').textContent=S.err;return}
+ try{nr=await rm.join('imp-'+code.toLowerCase())}catch(err){S.err=(err&&err.code==='permission-denied')?'O banco do jogo recusou a sala. As regras do Firebase para o Impostor ainda não foram publicadas.':'Não consegui entrar na sala agora. Tente de novo em alguns segundos.';if($('#eerr'))$('#eerr').textContent=S.err;return}
+ S.code=code;S.sub='room';S.err='';S.show=false;actKey='';trDone='';joinAt=Date.now();
+ const p={v:1,n:S.prof.n,a:S.prof.a,h:asHost?1:0};
+ if(asHost)p.g={ph:'lobby',id:rid(),cat:'Todas',R:2,hint:1,sc:{}};
+ try{await nr.presence(p)}catch(err){}
+ unsub=nr.onPeers(()=>{tick()},()=>{S.err='A conexão com a sala caiu. Entre de novo com o mesmo código.';leaveRoom()});
+ render();
+ setTimeout(()=>{if(S.sub==='room')renderRoom()},6500);
+}
+async function leaveRoom(){
+ try{unsub&&unsub()}catch(e){}unsub=null;
+ const r=nr;nr=null;try{r&&await r.leave()}catch(e){}
+ S.sub='entry';render();
+}
+function ctx(){
+ const ps=(nr?nr.peers():[]).filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.n==='string'&&p.presence.n);
+ const me=ps.find(p=>p.sameTab)||null;
+ const hosts=ps.filter(p=>p.presence.h===1&&p.presence.g&&typeof p.presence.g==='object').sort((a,b)=>a.peer<b.peer?-1:1);
+ const host=hosts[0]||null;
+ let g=host?host.presence.g:null;
+ if(g){g={...g,ord:Array.isArray(g.ord)?g.ord.filter(x=>typeof x==='string'):[],sc:g.sc&&typeof g.sc==='object'?g.sc:{},R:Math.min(3,Math.max(1,g.R|0||2))}}
+ const by=Object.fromEntries(ps.map(p=>[p.peer,p]));
+ return{ps,me,host,g,by,amHost:!!(me&&host&&me.peer===host.peer)};
+}
+const pname=p=>p?esc(String(p.presence.n).slice(0,16)):'Alguém que saiu';
+const pav=p=>p?(Number(p.presence.a)|0):0;
+const clues=(p,g)=>{const c=p&&p.presence.c;return c&&c.g===g.id&&Array.isArray(c.l)?c.l.slice(0,3).map(x=>String(x).slice(0,30)):[]};
+const voteOf=(p,g)=>{const v=p&&p.presence.vt;return v&&v.g===g.id&&typeof v.t==='string'?v.t:null};
+const active=(g,by)=>g.ord.filter(id=>by[id]);
+function turnOf(g,by){const a=active(g,by);for(let r=0;r<g.R;r++)for(const id of a)if(clues(by[id],g).length<=r)return{id,r};return null}
+function setG(g){if(nr)nr.presence({g}).catch(()=>{})}
+function addSc(sc,ids,n){const o={...sc};ids.forEach(id=>{o[id]=(o[id]|0)+n});return o}
+function tick(){
+ const c=ctx();
+ if(c.amHost)hostTick(c);
+ renderRoom();
+}
+function hostTick(c){
+ const {g,by}=c;if(!g||!g.id)return;
+ const key=g.id+':'+g.ph;if(trDone===key)return;
+ const go=g2=>{trDone=key;setG(g2)};
+ const playing=['clue','vote','guess'].includes(g.ph);
+ if(playing&&!by[g.imp])return go({...g,ph:'end',res:{left:1}});
+ if(g.ph==='clue'&&!turnOf(g,by))return go({...g,ph:'vote'});
+ if(g.ph==='vote'){
+  const a=active(g,by);const votes={};let all=a.length>0;
+  for(const id of a){const v=voteOf(by[id],g);if(v)votes[id]=v;else all=false}
+  if(all)return go(tally(g,votes,a));
+ }
+ if(g.ph==='guess'){
+  const gs=by[g.imp]&&by[g.imp].presence.gs;
+  if(gs&&gs.g===g.id&&typeof gs.t==='string'){
+   const ok=norm(gs.t)===norm(deobf(g.w));
+   const others=g.ord.filter(id=>id!==g.imp);
+   return go({...g,ph:'end',res:{...g.res,caught:1,ok:ok?1:0,gt:gs.t.slice(0,30)},sc:ok?addSc(g.sc,[g.imp],1):addSc(g.sc,others,1)});
+  }
+ }
+}
+function tally(g,votes,a){
+ const cnt={};Object.values(votes).forEach(t=>{if(a.includes(t))cnt[t]=(cnt[t]|0)+1});
+ const mx=Math.max(0,...Object.values(cnt));const top=Object.keys(cnt).filter(k=>cnt[k]===mx);
+ const out=top.length===1?top[0]:null;
+ if(out&&out===g.imp)return{...g,ph:'guess',res:{votes,out}};
+ return{...g,ph:'end',res:{votes,out,caught:0},sc:addSc(g.sc,[g.imp],2)};
+}
+function startGame(){
+ const c=ctx();if(!c.amHost)return;const ids=c.ps.map(p=>p.peer);if(ids.length<3)return;
+ const {cat,w}=pickWord(c.g.cat);
+ trDone='';S.show=false;
+ setG({...c.g,id:rid(),ph:'clue',wc:cat,w:obf(w),imp:rnd(ids),ord:shuffle(ids),res:null});
+}
+function plRow(p,extra,cls){return `<div class="pl ${cls||''}"><span class="f">${face(pav(p))}</span><span class="nm">${pname(p)}</span>${extra||''}</div>`}
+function board(c,g,cur){
+ return `<div class="card"><h3 style="margin-bottom:6px">Pistas</h3>${g.ord.map(id=>{const p=c.by[id];const cl=p?clues(p,g):[];const isT=cur&&cur.id===id;
+  return `<div class="pl plw${isT?' turn':''}"><span class="f">${face(pav(p))}</span><span class="nm">${pname(p)}${c.me&&id===c.me.peer?' (você)':''}</span>${isT?'<span class="tag on">é a vez</span>':''}<div class="chips">${cl.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'<span class="muted">…</span>'}</div></div>`}).join('')}</div>`;
+}
+function roleCard(c,g){
+ const imp=c.me&&c.me.peer===g.imp;
+ if(!S.show)return `<button class="role" data-a="card">Toque para ver sua palavra<br>(esconda a tela dos outros)</button>`;
+ return `<button class="role on${imp?' imp':''}" data-a="card"><span>${imp?`<big>Você é o impostor</big>${g.hint?`Categoria: ${esc(g.wc)}`:'Blefe com pistas que pareçam certas.'}`:`Palavra secreta<big>${esc(deobf(g.w))}</big>Categoria: ${esc(g.wc)}`}<br><small>Toque para esconder</small></span></button>`;
+}
+function scores(c,g){
+ const rows=c.ps.map(p=>[p,g.sc[p.peer]|0]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rows.map(x=>x[1]));
+ return `<div class="card"><h3>Placar</h3>${rows.map(([p,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b style="flex:0 1 auto">${pname(p)}</b><span style="flex:0 1 auto">${v} pts</span></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>`;
+}
+let lastGid='';
+function renderRoom(){
+ if(S.sub!=='room'||S.tab!=='impostor')return;
+ const top=$('#rtop'),act=$('#ract');if(!top||!act)return;
+ const c=ctx();const g=c.g;
+ if(g&&g.id!==lastGid){lastGid=g.id;S.show=false}
+ let T='',key='',A='';
+ if(!c.me){top.innerHTML='<div class="card">Conectando à sala…</div>';return}
+ if(!g){
+  const waited=Date.now()-joinAt>6000;
+  T=`<div class="card"><h3>Jogadores (${c.ps.length})</h3>${c.ps.map(p=>plRow(p,p.sameTab?'<span class="tag">você</span>':'')).join('')}</div>`+(waited?`<div class="card">Ninguém está como anfitrião nesta sala. Confira o código com quem criou, ou assuma a sala.</div>`:'<div class="card">Procurando o anfitrião…</div>');
+  key='nohost'+waited;A=waited?'<button class="pri big" data-a="takehost" style="width:100%">Virar anfitrião</button>':'';
+ }else if(g.ph==='lobby'){
+  T=`<div class="card"><h3>Jogadores (${c.ps.length})</h3>${c.ps.map(p=>plRow(p,(p.peer===c.host.peer?'<span class="tag">anfitrião</span>':'')+(p.sameTab?'<span class="tag on">você</span>':''))).join('')}${c.ps.length<3?'<p class="muted">Precisa de pelo menos 3 jogadores. Passe o código da sala.</p>':''}</div>`+(c.amHost?'':`<div class="card">Esperando o anfitrião começar. Categoria: <b>${esc(g.cat)}</b> · ${g.R} ${g.R>1?'voltas':'volta'} de pistas.</div>`)+(Object.keys(g.sc).length?scores(c,g):'');
+  key='lobby'+c.amHost;
+  A=c.amHost?`<div class="card"><h3>Configurar a rodada</h3><label for="hcat">Categoria</label><select id="hcat">${CATS.map(x=>`<option${x===g.cat?' selected':''}>${x}</option>`).join('')}</select>
+   <label for="hR">Voltas de pistas</label><select id="hR">${[1,2,3].map(n=>`<option value="${n}"${n===g.R?' selected':''}>${n}</option>`).join('')}</select>
+   <label class="sw"><input type="checkbox" id="hhint"${g.hint?' checked':''}> O impostor vê a categoria</label>
+   <button class="pri big" id="bstart" data-a="start" style="width:100%;margin-top:14px">Começar rodada</button></div>`:'';
+ }else{
+  const inGame=g.ord.includes(c.me.peer);const cur=g.ph==='clue'?turnOf(g,c.by):null;
+  const imp=c.by[g.imp];
+  if(g.ph==='clue'||g.ph==='vote'||g.ph==='guess'){
+   T=(inGame?roleCard(c,g):'<div class="card">Esta rodada já começou. Você entra na próxima.</div>');
+   if(g.ph==='clue')T+=`<div class="card"><b>Volta ${cur?cur.r+1:g.R} de ${g.R}</b> · ${cur?`vez de ${pname(c.by[cur.id])}`:'pistas completas'}</div>`;
+   T+=board(c,g,cur);
+   if(g.ph==='vote'){const a=active(g,c.by);const n=a.filter(id=>voteOf(c.by[id],g)).length;T+=`<div class="card"><b>${n} de ${a.length}</b> já votaram.</div>`}
+   if(g.ph==='guess')T=`<div class="card" style="text-align:center"><div style="width:100px;margin:0 auto">${face(pav(imp),true)}</div><p class="banner">Descobriram! ${pname(imp)} era o impostor.</p><p>Agora o impostor pode tentar adivinhar a palavra.</p></div>`+board(c,g,null);
+  }else{
+   const r=g.res||{};
+   let msg;
+   if(r.left)msg='O impostor saiu da sala. A rodada foi cancelada.';
+   else if(!r.caught)msg=r.out?`Vocês votaram em ${pname(c.by[r.out])}, mas o impostor era ${pname(imp)}. +2 para o impostor.`:`Deu empate e o impostor ${pname(imp)} escapou. +2 para o impostor.`;
+   else if(r.ok)msg=`Descobriram o impostor, ${pname(imp)}, que acertou a palavra com "${esc(r.gt)}". +1 para o impostor.`;
+   else msg=`Descobriram o impostor, ${pname(imp)}, que chutou "${esc(r.gt)}" e errou. +1 para cada um dos outros.`;
+   const votes=r.votes&&typeof r.votes==='object'?r.votes:{};const cnt={};Object.values(votes).forEach(t=>{if(typeof t==='string')cnt[t]=(cnt[t]|0)+1});
+   T=`<div class="card"><div class="row" style="flex-wrap:nowrap"><span style="width:80px;flex:none">${face(pav(imp),true)}</span><p class="banner" style="margin:0">${msg}</p></div><p>A palavra era <b>${esc(deobf(g.w))}</b> (${esc(g.wc)}).</p>
+   ${Object.keys(cnt).length?`<h3>Votos</h3>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([id,n])=>plRow(c.by[id],`<span class="tag">${n} ${n>1?'votos':'voto'}</span>`)).join('')}`:''}</div>`+scores(c,g);
+  }
+  if(!inGame&&g.ph!=='end'){key='spec';A=''}
+  else if(g.ph==='clue'){
+   const mine=cur&&cur.id===c.me.peer;key='clue'+g.id+(mine?'me'+cur.r:'w');
+   A=mine?`<div class="card"><label for="clue">Sua pista (volta ${cur.r+1})</label><div class="row"><input id="clue" maxlength="30" autocomplete="off" placeholder="Uma palavra ou frase curta" style="flex:2 1 160px"><button class="pri" data-a="clue" style="flex:1 1 100px">Enviar</button></div></div>`:'';
+   if(c.amHost)A+=`<p><button data-a="forcevote" style="width:100%">Pular para a votação</button></p>`;
+  }else if(g.ph==='vote'){
+   const mv=voteOf(c.me,g);key='vote'+g.id+mv;
+   A=`<div class="card"><h3>Quem é o impostor?</h3><div class="vote">${active(g,c.by).filter(id=>id!==c.me.peer).map(id=>`<button data-a="vote" data-t="${esc(id)}" aria-pressed="${mv===id}"><span class="f">${face(pav(c.by[id]))}</span>${pname(c.by[id])}</button>`).join('')}</div>${mv?'<p class="muted">Voto registrado. Dá para trocar até todos votarem.</p>':''}</div>`;
+   if(c.amHost)A+=`<p><button data-a="endvote" style="width:100%">Encerrar votação agora</button></p>`;
+  }else if(g.ph==='guess'){
+   const mine=c.me.peer===g.imp;key='guess'+g.id+mine;
+   A=mine?`<div class="card"><label for="guess">Qual é a palavra?</label><div class="row"><input id="guess" maxlength="30" autocomplete="off" placeholder="Seu palpite" style="flex:2 1 160px"><button class="pri" data-a="guess" style="flex:1 1 100px">Chutar</button></div></div>`:'<div class="card">Esperando o palpite do impostor…</div>';
+  }else{
+   key='end'+g.id+c.amHost;
+   A=c.amHost?`<div class="row"><button class="pri big" data-a="start">Nova rodada</button><button data-a="lobby">Voltar à sala</button></div>`:'<div class="card">Esperando o anfitrião começar a próxima rodada.</div>';
+  }
+ }
+ top.innerHTML=T;
+ if(key!==actKey){act.innerHTML=A;actKey=key}
+ const sb=$('#bstart');if(sb)sb.disabled=c.ps.length<3;
+}
+
+/* ---------- shell ---------- */
+function render(){
+ document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===S.tab?'page':'false'));
+ const app=$('#app');actKey='';
+ if(S.tab==='inicio')app.innerHTML=home();
+ else if(S.tab==='personagens')app.innerHTML=chars();
+ else if(S.tab==='regras')app.innerHTML=rules();
+ else{
+  if(S.sub==='room'&&!nr)S.sub='entry';
+  if(S.sub==='entry')app.innerHTML=entry();
+  else if(S.sub==='room'){app.innerHTML=roomShell();renderRoom()}
+  else if(S.sub==='lsetup')app.innerHTML=lsetup();
+  else if(S.sub==='lgame')app.innerHTML=lgame();
+  else app.innerHTML=impMenu();
+ }
+}
+function setTab(t){S.tab=TABS.includes(t)?t:'inicio';if(location.hash.slice(1)!==S.tab)history.replaceState(null,'','#'+S.tab);render();scrollTo(0,0)}
+
+function act(a,d){
+ const c=nr?ctx():null;
+ switch(a){
+ case 'go':setTab(d.t);break;
+ case 'sub':S.sub=d.s;S.err='';if(d.s==='lsetup'&&!S.local)S.local=newLocal();render();scrollTo(0,0);break;
+ case 'av':S.prof.a=d.i|0;store.set('imp.prof',S.prof);document.querySelectorAll('.avs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===d.i));break;
+ case 'create':{if(!okName())return;const A='BCDFGHJKLMNPQRSTVWXZ';const code=[0,0,0,0].map(()=>rnd(A.split(''))).join('');enterRoom(code,true);break}
+ case 'join':{if(!okName())return;const code=($('#pcode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){S.err='O código tem 4 letras.';$('#eerr').textContent=S.err;return}enterRoom(code,false);break}
+ case 'copy':navigator.clipboard?.writeText(S.code).then(()=>{},()=>{});break;
+ case 'leave':leaveRoom();break;
+ case 'card':S.show=!S.show;renderRoom();break;
+ case 'clue':{const v=($('#clue').value||'').trim().slice(0,30);if(!v||!c||!c.g)return;$('#clue').value='';const cur=clues(c.me,c.g);nr.presence({c:{g:c.g.id,l:[...cur,v]}}).catch(()=>{});break}
+ case 'vote':if(c&&c.g)nr.presence({vt:{g:c.g.id,t:d.t}}).catch(()=>{});break;
+ case 'guess':{const v=($('#guess').value||'').trim().slice(0,30);if(!v||!c||!c.g)return;nr.presence({gs:{g:c.g.id,t:v}}).catch(()=>{});break}
+ case 'start':startGame();break;
+ case 'lobby':if(c&&c.amHost){trDone='';setG({...c.g,ph:'lobby',res:null})}break;
+ case 'forcevote':if(c&&c.amHost&&c.g.ph==='clue'){trDone=c.g.id+':clue';setG({...c.g,ph:'vote'})}break;
+ case 'endvote':if(c&&c.amHost&&c.g.ph==='vote'){const a=active(c.g,c.by);const votes={};a.forEach(id=>{const v=voteOf(c.by[id],c.g);if(v)votes[id]=v});trDone=c.g.id+':vote';setG(tally(c.g,votes,a))}break;
+ case 'takehost':if(nr){trDone='';nr.presence({h:1,g:{ph:'lobby',id:rid(),cat:'Todas',R:2,hint:1,sc:{}}}).catch(()=>{})}break;
+ case 'l-add':{const i=$('#lname');const v=(i.value||'').trim().slice(0,16);if(!v)return;if(S.local.names.includes(v)){i.select();return}if(S.local.names.length>=12)return;S.local.names.push(v);saveLocal();render();$('#lname')?.focus();break}
+ case 'l-del':S.local.names.splice(d.i|0,1);saveLocal();render();break;
+ case 'l-zero':S.local.sc={};saveLocal();render();break;
+ case 'l-start':lStart();render();scrollTo(0,0);break;
+ case 'l-show':S.local.st.show=true;render();break;
+ case 'l-next':{const st=S.local.st;st.show=false;if(st.i<S.local.names.length-1)st.i++;else st.ph='talk';render();scrollTo(0,0);break}
+ case 'l-tovote':S.local.st.ph='vote';render();break;
+ case 'l-vote':{const st=S.local.st;st.out=d.i|0;if(st.out===st.imp)st.ph='guess';else lEnd('escape');render();break}
+ case 'l-tie':S.local.st.out=null;lEnd('escape');render();break;
+ case 'l-guess':lEnd(d.ok==='1'?'steal':'caught');render();break;
+ case 'l-setup':S.local.st=null;S.sub='lsetup';render();break;
+ }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={pname:null,pcode:'join',clue:'clue',guess:'guess',lname:'l-add'}[e.target.id];if(m){e.preventDefault();act(m,{})}});
+document.addEventListener('input',e=>{if(e.target.id==='pname'){S.prof.n=e.target.value.slice(0,16);store.set('imp.prof',S.prof)}});
+document.addEventListener('change',e=>{
+ const id=e.target.id;
+ if(id==='lcat'){S.local.cat=e.target.value;saveLocal()}
+ if(id==='lhint'){S.local.hint=e.target.checked;saveLocal()}
+ if(['hcat','hR','hhint'].includes(id)&&nr){const c=ctx();if(!c.amHost)return;setG({...c.g,cat:$('#hcat').value,R:$('#hR').value|0,hint:$('#hhint').checked?1:0})}
+});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!==S.tab){S.tab=t;render()}});
+
+function start(d){
+ if(d&&typeof d==='object'){if(d.local)S.local=d.local;if(d.sub&&d.sub!=='room')S.sub=d.sub;if(d.tab)S.tab=d.tab}
+ const h=location.hash.slice(1);if(TABS.includes(h))S.tab=h;
+ if((S.sub==='lsetup'||S.sub==='lgame')&&!S.local)S.local=newLocal();
+ if(S.sub==='lgame'&&!S.local.st)S.sub='lsetup';
+ render();
+}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({tab:S.tab,sub:S.sub==='room'?'entry':S.sub,local:S.local}));
+H?.ready?H.ready(start):start(H?.data??{});
+setInterval(()=>{if(S.sub==='room'&&nr&&!ctx().g)renderRoom()},3000);
+}
+</script>
+</body>
+</html>
