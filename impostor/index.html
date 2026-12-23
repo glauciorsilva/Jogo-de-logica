@@ -83,6 +83,7 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
 ol.steps{padding-inline-start:22px;margin:8px 0}ol.steps li{margin:6px 0}
 .sw{display:flex;align-items:center;gap:10px;font-weight:800}
 .sw input{width:24px;min-height:24px;height:24px;flex:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b0d0a;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;z-index:20;max-width:calc(100% - 32px)}#toast[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.role,.stage .ch{transition:transform .2s,background .2s}.stage .ch:hover{transform:translateY(-8px)}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -264,17 +265,22 @@ function lEnd(res){
 /* Salas online no Firebase (Firestore, projeto jogologico-fc23d): coleção impostor_salas/{CÓDIGO} e subcoleção jogadores. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyD3v6KY2fAfK2ZX0cEv4HNovcIyOM_vvks",authDomain:"jogologico-fc23d.firebaseapp.com",projectId:"jogologico-fc23d",storageBucket:"jogologico-fc23d.firebasestorage.app",messagingSenderId:"637454012053",appId:"1:637454012053:web:35542974fafe89d962d59c"};
 const MYID=(()=>{let v=store.get('imp.id',null);if(!v||!/^[a-z0-9]{8,24}$/.test(v)){v=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8);store.set('imp.id',v)}return v})();
-const ALIVE=60000;
+const ALIVE=120000;
 function fireRoom(){
  let fs;
  try{if(!window.firebase||!firebase.firestore)return null;if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fs=firebase.firestore()}catch(e){return null}
  return{join:async name=>{
   const code=name.replace(/^imp-/,'').toUpperCase();
   const roomRef=fs.collection('impostor_salas').doc(code),plRef=roomRef.collection('jogadores');
-  let roomData=null,players={},mine={},subs=[],errs=[],cur=Object.freeze([]),dead=false;
+  let roomData=null,players={},seen={},mine={},subs=[],errs=[],cur=Object.freeze([]),dead=false;
+  /* Quem está na sala: conta a hora em que ESTE aparelho viu o sinal de vida mudar,
+     e não o relógio de quem mandou (relógios de celular podem estar minutos fora). */
+  const alive=(id,p,now)=>{if(id===MYID)return true;if(!p||p.visto===0)return false;
+   if(roomData&&roomData.host===id)return true; /* o anfitrião só sai da sala quando sai de verdade */
+   const s=seen[id];return !!s&&s.t>now-ALIVE};
   const build=()=>{const now=Date.now();const out=[];
    const all={...players,[MYID]:{...mine,visto:now}};
-   for(const [id,p] of Object.entries(all)){if(!p||typeof p.n!=='string')continue;if(id!==MYID&&!(p.visto>now-ALIVE))continue;
+   for(const [id,p] of Object.entries(all)){if(!p||typeof p.n!=='string')continue;if(!alive(id,p,now))continue;
     const pr={n:p.n,a:p.a|0};if(p.c)pr.c=p.c;if(p.vt)pr.vt=p.vt;if(p.gs)pr.gs=p.gs;
     if(roomData&&roomData.host===id&&roomData.g&&typeof roomData.g==='object'){pr.h=1;pr.g=roomData.g}
     out.push(Object.freeze({peer:id,by:null,isMe:id===MYID,sameTab:id===MYID,kind:'viewer',guest:false,presence:Object.freeze(pr),updatedAt:now}))}
@@ -284,7 +290,11 @@ function fireRoom(){
   // testa a permissão antes de entrar
   await plRef.doc(MYID).set({n:S.prof.n.slice(0,16)||'Jogador',a:S.prof.a|0,visto:Date.now()});
   const u1=roomRef.onSnapshot(s=>{roomData=s.exists?s.data():null;build()},fail);
-  const u2=plRef.onSnapshot(s=>{const o={};s.forEach(d=>{o[d.id]=d.data()});players=o;build()},fail);
+  const u2=plRef.onSnapshot(s=>{const o={},now=Date.now();s.forEach(d=>{const v=d.data();o[d.id]=v;const vi=v&&v.visto;
+    if(!seen[d.id])seen[d.id]={v:vi,t:(typeof vi==='number'&&Math.abs(vi-now)<600000)?now:0};
+    else if(seen[d.id].v!==vi)seen[d.id]={v:vi,t:now}});players=o;build()},fail);
+  const onVis=()=>{if(document.visibilityState==='visible'){writeMe().catch(()=>{});build()}};
+  document.addEventListener('visibilitychange',onVis);
   const hb=setInterval(()=>{writeMe().catch(()=>{});build()},15000);
   return{
    presence:async patch=>{
@@ -296,7 +306,7 @@ function fireRoom(){
    },
    peers:()=>cur,
    onPeers:(f,onErr)=>{subs.push(f);if(onErr)errs.push(onErr);setTimeout(()=>f({peers:cur}),0);return()=>{subs=subs.filter(x=>x!==f)}},
-   leave:async()=>{clearInterval(hb);u1();u2();subs=[];errs=[];try{await plRef.doc(MYID).set({...mine,visto:0})}catch(e){}},
+   leave:async()=>{clearInterval(hb);u1();u2();document.removeEventListener('visibilitychange',onVis);subs=[];errs=[];try{await plRef.doc(MYID).set({...mine,visto:0})}catch(e){}},
    roomExists:async()=>{try{const s=await roomRef.get();return s.exists&&s.data().atualizado>Date.now()-3*3600000}catch(e){return false}}
   };
  }};
@@ -316,7 +326,7 @@ async function enterRoom(code,asHost){
  S.code=code;S.sub='room';S.err='';S.show=false;actKey='';trDone='';joinAt=Date.now();
  const p={v:1,n:S.prof.n,a:S.prof.a,h:asHost?1:0};
  if(asHost)p.g={ph:'lobby',id:rid(),cat:'Todas',R:2,hint:1,sc:{}};
- try{await nr.presence(p)}catch(err){}
+ try{await nr.presence(p)}catch(err){toast('Não consegui salvar na sala. Confira a internet e tente de novo.')}
  unsub=nr.onPeers(()=>{tick()},()=>{S.err='A conexão com a sala caiu. Entre de novo com o mesmo código.';leaveRoom()});
  render();
  setTimeout(()=>{if(S.sub==='room')renderRoom()},6500);
@@ -342,7 +352,8 @@ const clues=(p,g)=>{const c=p&&p.presence.c;return c&&c.g===g.id&&Array.isArray(
 const voteOf=(p,g)=>{const v=p&&p.presence.vt;return v&&v.g===g.id&&typeof v.t==='string'?v.t:null};
 const active=(g,by)=>g.ord.filter(id=>by[id]);
 function turnOf(g,by){const a=active(g,by);for(let r=0;r<g.R;r++)for(const id of a)if(clues(by[id],g).length<=r)return{id,r};return null}
-function setG(g){if(nr)nr.presence({g}).catch(()=>{})}
+function setG(g){if(nr)nr.presence({g}).catch(()=>toast('Não consegui atualizar a rodada. Confira a internet.'))}
+function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true},5000)}
 function addSc(sc,ids,n){const o={...sc};ids.forEach(id=>{o[id]=(o[id]|0)+n});return o}
 function tick(){
  const c=ctx();
@@ -407,7 +418,7 @@ function renderRoom(){
  if(!c.me){top.innerHTML='<div class="card">Conectando à sala…</div>';return}
  if(!g){
   const waited=Date.now()-joinAt>6000;
-  T=`<div class="card"><h3>Jogadores (${c.ps.length})</h3>${c.ps.map(p=>plRow(p,p.sameTab?'<span class="tag">você</span>':'')).join('')}</div>`+(waited?`<div class="card">Ninguém está como anfitrião nesta sala. Confira o código com quem criou, ou assuma a sala.</div>`:'<div class="card">Procurando o anfitrião…</div>');
+  T=`<div class="card"><h3>Jogadores (${c.ps.length})</h3>${c.ps.map(p=>plRow(p,p.sameTab?'<span class="tag">você</span>':'')).join('')}</div>`+(waited?`<div class="card">Esta sala não tem anfitrião: o código pode estar errado ou quem criou saiu. Confira o código, ou assuma a sala.</div>`:'<div class="card">Procurando o anfitrião…</div>');
   key='nohost'+waited;A=waited?'<button class="pri big" data-a="takehost" style="width:100%">Virar anfitrião</button>':'';
  }else if(g.ph==='lobby'){
   T=`<div class="card"><h3>Jogadores (${c.ps.length})</h3>${c.ps.map(p=>plRow(p,(p.peer===c.host.peer?'<span class="tag">anfitrião</span>':'')+(p.sameTab?'<span class="tag on">você</span>':''))).join('')}${c.ps.length<3?'<p class="muted">Precisa de pelo menos 3 jogadores. Passe o código da sala.</p>':''}</div>`+(c.amHost?'':`<div class="card">Esperando o anfitrião começar. Categoria: <b>${esc(g.cat)}</b> · ${g.R} ${g.R>1?'voltas':'volta'} de pistas.</div>`)+(Object.keys(g.sc).length?scores(c,g):'');
@@ -487,9 +498,9 @@ function act(a,d){
  case 'copy':navigator.clipboard?.writeText(S.code).then(()=>{},()=>{});break;
  case 'leave':leaveRoom();break;
  case 'card':S.show=!S.show;renderRoom();break;
- case 'clue':{const v=($('#clue').value||'').trim().slice(0,30);if(!v||!c||!c.g)return;$('#clue').value='';const cur=clues(c.me,c.g);nr.presence({c:{g:c.g.id,l:[...cur,v]}}).catch(()=>{});break}
- case 'vote':if(c&&c.g)nr.presence({vt:{g:c.g.id,t:d.t}}).catch(()=>{});break;
- case 'guess':{const v=($('#guess').value||'').trim().slice(0,30);if(!v||!c||!c.g)return;nr.presence({gs:{g:c.g.id,t:v}}).catch(()=>{});break}
+ case 'clue':{const v=($('#clue').value||'').trim().slice(0,30);if(!v||!c||!c.g)return;$('#clue').value='';const cur=clues(c.me,c.g);nr.presence({c:{g:c.g.id,l:[...cur,v]}}).catch(()=>toast('Não enviou. Confira a internet e tente de novo.'));break}
+ case 'vote':if(c&&c.g)nr.presence({vt:{g:c.g.id,t:d.t}}).catch(()=>toast('Não enviou. Confira a internet e tente de novo.'));break;
+ case 'guess':{const v=($('#guess').value||'').trim().slice(0,30);if(!v||!c||!c.g)return;nr.presence({gs:{g:c.g.id,t:v}}).catch(()=>toast('Não enviou. Confira a internet e tente de novo.'));break}
  case 'start':startGame();break;
  case 'lobby':if(c&&c.amHost){trDone='';setG({...c.g,ph:'lobby',res:null})}break;
  case 'forcevote':if(c&&c.amHost&&c.g.ph==='clue'){trDone=c.g.id+':clue';setG({...c.g,ph:'vote'})}break;
