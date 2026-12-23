@@ -1,5 +1,7 @@
 # Labirinto das Contas
 
+> A tela inicial do site (`index.html`) leva aos três jogos. O Labirinto das Contas fica na pasta [`logica/`](logica/).
+
 Jogo de lógica e matemática para o 3º ano do Ensino Fundamental. A criança anda por um labirinto até a bandeira e, no caminho, precisa resolver uma conta para abrir a porta trancada.
 
 ## Como jogar
@@ -49,7 +51,7 @@ O que a regra faz:
 
 ## Onde o jogo está publicado
 
-O jogo está na **Vercel**: [joglog.vercel.app](https://joglog.vercel.app). O projeto `joglog` está ligado a este repositório, então cada commit na branch `main` é publicado sozinho em cerca de um minuto.
+O site está na **Vercel**: [joglog.vercel.app](https://joglog.vercel.app). A tela inicial leva aos três jogos: o Labirinto das Contas em [/logica](https://joglog.vercel.app/logica/), o Xadrez em [/xadrez](https://joglog.vercel.app/xadrez/) e o Impostor em [/impostor](https://joglog.vercel.app/impostor/). O projeto `joglog` está ligado a este repositório, então cada commit na branch `main` é publicado sozinho em cerca de um minuto.
 
 ## Xadrez
 
@@ -73,3 +75,12 @@ O site tem duas abas no topo: **Jogo de Lógica** (`/`) e **Xadrez** (`/xadrez/`
 5. Dá para desistir pelo botão **Desistir**. Desfazer e Dica ficam desligados no online.
 
 Para funcionar, as regras do arquivo [`firestore.rules`](firestore.rules) (com as partes `xadrez_jogadores` e `xadrez_partidas`) precisam estar publicadas no console do Firebase, como explicado acima.
+
+## Impostor
+
+Na pasta [`impostor/`](impostor/) fica o Impostor, um jogo de palavras em grupo: todos recebem a mesma palavra secreta, menos um jogador, o impostor. Publicado em [joglog.vercel.app/impostor](https://joglog.vercel.app/impostor/).
+
+- **Online:** uma pessoa cria a sala e passa o código de 4 letras; cada um joga no próprio celular, sem conta. Pistas na vez de cada um, votação, palpite do impostor e placar.
+- **Num celular só:** o aparelho passa de mão em mão para cada um ver a palavra, e as pistas são faladas.
+- As salas ficam no Firestore (coleção `impostor_salas`). Para o modo online funcionar, publique o [`firestore.rules`](firestore.rules) atualizado no console do Firebase, como explicado acima.
+- Os personagens ainda são provisórios (lista `CH` no código).

@@ -5,6 +5,7 @@ rules_version = '2';
 // - Qualquer pessoa pode CRIAR ou ATUALIZAR o próprio registro, desde que os dados sejam válidos.
 // - Ninguém apaga registros pelo jogo (só o professor, pelo console do Firebase).
 // - Xadrez online: coleções xadrez_jogadores e xadrez_partidas.
+// - Impostor online: coleção impostor_salas (com a subcoleção jogadores).
 // - Qualquer outra coleção fica bloqueada.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -67,6 +68,29 @@ service cloud.firestore {
         && d.status in ['jogando', 'fim']
         && d.resultado is string && d.resultado.size() <= 200
         && d.criado is int && d.atualizado is int;
+    }
+
+    // ===== Impostor online =====
+    // Sala: quem é o anfitrião e o estado da rodada. Jogadores: nome, personagem, pista, voto e palpite.
+    match /impostor_salas/{sala} {
+      allow read: if true;
+      allow create, update: if sala.matches('^[A-Z]{4}$')
+        && request.resource.data.keys().hasOnly(['host', 'g', 'atualizado'])
+        && request.resource.data.host is string && request.resource.data.host.size() <= 40
+        && request.resource.data.g is map
+        && request.resource.data.atualizado is int;
+      allow delete: if false;
+
+      match /jogadores/{jogador} {
+        allow read: if true;
+        allow create, update: if jogador.size() <= 40
+          && request.resource.data.keys().hasOnly(['n', 'a', 'c', 'vt', 'gs', 'visto'])
+          && request.resource.data.n is string
+          && request.resource.data.n.size() >= 1 && request.resource.data.n.size() <= 16
+          && request.resource.data.a is int
+          && request.resource.data.visto is int;
+        allow delete: if false;
+      }
     }
 
     match /{document=**} {
